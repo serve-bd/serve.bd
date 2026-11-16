@@ -2,7 +2,7 @@
  "openapi": "3.1.0",
  "info": {
   "title": "Serve API",
-  "version": "0.6.6",
+  "version": "0.6.7",
   "description": "Everything the dashboard does, over HTTP. Send a token made in Keys & tokens as `Authorization: Bearer srv_...`.\n\nA token carries permissions, and never does more than its owner's role allows right now. Each operation lists the permissions it needs; a missing one answers 403 with `missing`.\n\nErrors are JSON: `{\"error\": \"...\"}` with a 4xx or 5xx status."
  },
  "servers": [
@@ -43,6 +43,10 @@
   {
    "name": "Deployments",
    "description": "Builds and rollouts."
+  },
+  {
+   "name": "Stacks",
+   "description": "serve-compose.yml: many services of an environment in one file, deployed in dependency order."
   },
   {
    "name": "Variables",
@@ -3533,7 +3537,7 @@
      "Deployments"
     ],
     "summary": "Deploy uploaded files",
-    "description": "The body is the project folder as a .tar.gz (Content-Type: application/gzip), streamed to disk. This is what `serve deploy` sends. Serve unpacks it where a repository would be cloned and builds it like a checkout: the Dockerfile, the detected builder and the build settings all apply. For apps with source {type:\"upload\"}, and as a one-off deploy of local files for apps built from Git or a Dockerfile (that also needs services.manage). Not for image apps, compose stacks or databases. Query: message, commit, branch (shown with the deployment), dirty=1 (the folder had changes that were not committed), noCache=1. Redeploying the deployment builds the same files again; the files of the last 5 uploads are kept.\n\nNeeds: services.deploy (Deploy).",
+    "description": "The body is the project folder as a .tar.gz (Content-Type: application/gzip), streamed to disk. This is what `serve deploy` sends. Serve unpacks it where a repository would be cloned and builds it like a checkout: the Dockerfile, the detected builder and the build settings all apply. For apps with source {type:\"upload\"}, and as a one-off deploy of local files for apps built from Git or a Dockerfile (that also needs services.manage). Not for image apps, compose stacks or databases. Query: message, commit, branch (shown with the deployment), dirty=1 (the folder had changes that were not committed), noCache=1. Redeploying the deployment builds the same files again; the files of the last 5 uploads are kept. stackRun={runId}: the files are for a service waiting in a serve compose up run; it deploys when its turn comes (the answer has no deploymentId then).\n\nNeeds: services.deploy (Deploy).",
     "operationId": "postServicesByServiceIdDeployUpload",
     "x-permissions": [
      "services.deploy"
@@ -3600,6 +3604,15 @@
         "true",
         "false"
        ]
+      }
+     },
+     {
+      "name": "stackRun",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "maxLength": 64
       }
      }
     ],
@@ -8310,6 +8323,483 @@
     "parameters": [
      {
       "name": "serviceId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Success",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/Error"
+     },
+     "401": {
+      "$ref": "#/components/responses/Error"
+     },
+     "403": {
+      "$ref": "#/components/responses/Error"
+     },
+     "404": {
+      "$ref": "#/components/responses/Error"
+     }
+    }
+   }
+  },
+  "/environments/{environmentId}/stacks/plan": {
+   "post": {
+    "tags": [
+     "Stacks"
+    ],
+    "summary": "Check a serve-compose.yml and show what up would do",
+    "description": "Changes nothing. needs lists the ${VAR} values and the files the file names that were not sent: send them and ask again. ready is true when up would go ahead. services: each one's action (create, update, unchanged), changes and deploy wave.\n\nNeeds: services.manage (Manage services).",
+    "operationId": "postEnvironmentsByEnvironmentIdStacksPlan",
+    "x-permissions": [
+     "services.manage"
+    ],
+    "parameters": [
+     {
+      "name": "environmentId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+         "file": {
+          "type": "string",
+          "minLength": 1
+         },
+         "values": {
+          "type": "object",
+          "propertyNames": {
+           "type": "string"
+          },
+          "additionalProperties": {
+           "type": "string"
+          }
+         },
+         "files": {
+          "type": "object",
+          "propertyNames": {
+           "type": "string"
+          },
+          "additionalProperties": {
+           "type": "string"
+          }
+         },
+         "folder": {
+          "type": "string",
+          "maxLength": 200
+         },
+         "force": {
+          "default": false,
+          "type": "boolean"
+         },
+         "removeOrphans": {
+          "default": false,
+          "type": "boolean"
+         },
+         "redeploy": {
+          "default": false,
+          "type": "boolean"
+         },
+         "noDeploy": {
+          "default": false,
+          "type": "boolean"
+         },
+         "client": {
+          "default": "api",
+          "type": "string",
+          "enum": [
+           "api",
+           "cli"
+          ]
+         }
+        },
+        "required": [
+         "file"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Success",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/Error"
+     },
+     "401": {
+      "$ref": "#/components/responses/Error"
+     },
+     "403": {
+      "$ref": "#/components/responses/Error"
+     },
+     "404": {
+      "$ref": "#/components/responses/Error"
+     }
+    }
+   }
+  },
+  "/environments/{environmentId}/stacks/up": {
+   "post": {
+    "tags": [
+     "Stacks"
+    ],
+    "summary": "Create, update and deploy a stack",
+    "description": "Applies serve-compose.yml: missing services are created, existing ones of the stack updated (a value changed in the dashboard since the last up stays, unless force). Then the services deploy wave by wave, each after what it depends on (follow GET /stack-runs/{runId}). Services with a local folder (build: ./web) wait for it: upload it to POST /services/{serviceId}/deploy/upload?stackRun={runId}. removeOrphans removes the stack's services no longer in the file (their volumes stay). noDeploy makes the changes only.\n\nNeeds: services.manage (Manage services).",
+    "operationId": "postEnvironmentsByEnvironmentIdStacksUp",
+    "x-permissions": [
+     "services.manage"
+    ],
+    "parameters": [
+     {
+      "name": "environmentId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+         "file": {
+          "type": "string",
+          "minLength": 1
+         },
+         "values": {
+          "type": "object",
+          "propertyNames": {
+           "type": "string"
+          },
+          "additionalProperties": {
+           "type": "string"
+          }
+         },
+         "files": {
+          "type": "object",
+          "propertyNames": {
+           "type": "string"
+          },
+          "additionalProperties": {
+           "type": "string"
+          }
+         },
+         "folder": {
+          "type": "string",
+          "maxLength": 200
+         },
+         "force": {
+          "default": false,
+          "type": "boolean"
+         },
+         "removeOrphans": {
+          "default": false,
+          "type": "boolean"
+         },
+         "redeploy": {
+          "default": false,
+          "type": "boolean"
+         },
+         "noDeploy": {
+          "default": false,
+          "type": "boolean"
+         },
+         "client": {
+          "default": "api",
+          "type": "string",
+          "enum": [
+           "api",
+           "cli"
+          ]
+         }
+        },
+        "required": [
+         "file"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "202": {
+      "description": "Success",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/Error"
+     },
+     "401": {
+      "$ref": "#/components/responses/Error"
+     },
+     "403": {
+      "$ref": "#/components/responses/Error"
+     },
+     "404": {
+      "$ref": "#/components/responses/Error"
+     }
+    }
+   }
+  },
+  "/environments/{environmentId}/stacks": {
+   "get": {
+    "tags": [
+     "Stacks"
+    ],
+    "summary": "The stacks of an environment",
+    "description": "Each stack with its services (key: its name in the file) and its last run. name: only that stack.\n\nNeeds: projects.view (View projects).",
+    "operationId": "getEnvironmentsByEnvironmentIdStacks",
+    "x-permissions": [
+     "projects.view"
+    ],
+    "parameters": [
+     {
+      "name": "environmentId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "name",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "maxLength": 100
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Success",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/Error"
+     },
+     "401": {
+      "$ref": "#/components/responses/Error"
+     },
+     "403": {
+      "$ref": "#/components/responses/Error"
+     },
+     "404": {
+      "$ref": "#/components/responses/Error"
+     }
+    }
+   }
+  },
+  "/environments/{environmentId}/stacks/{name}": {
+   "delete": {
+    "tags": [
+     "Stacks"
+    ],
+    "summary": "Remove a stack's services",
+    "description": "volumes=1 removes their data too, databases included. Without it the volumes stay.\n\nNeeds: services.manage (Manage services).",
+    "operationId": "deleteEnvironmentsByEnvironmentIdStacksByName",
+    "x-permissions": [
+     "services.manage"
+    ],
+    "parameters": [
+     {
+      "name": "environmentId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "name",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "volumes",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "0",
+        "1",
+        "true",
+        "false"
+       ]
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Success",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/Error"
+     },
+     "401": {
+      "$ref": "#/components/responses/Error"
+     },
+     "403": {
+      "$ref": "#/components/responses/Error"
+     },
+     "404": {
+      "$ref": "#/components/responses/Error"
+     }
+    }
+   }
+  },
+  "/environments/{environmentId}/stacks/export": {
+   "get": {
+    "tags": [
+     "Stacks"
+    ],
+    "summary": "Write an environment's services as a serve-compose.yml",
+    "description": "file: the serve-compose.yml text; files: the files it names (.env.<service>, compose files), by path; notes: what did not fit. stack: only that stack's services; services: only these (names, comma separated). values=1 puts variable values in the env files (needs variables.view-secrets); otherwise they list the names only.\n\nNeeds: projects.view (View projects).",
+    "operationId": "getEnvironmentsByEnvironmentIdStacksExport",
+    "x-permissions": [
+     "projects.view"
+    ],
+    "parameters": [
+     {
+      "name": "environmentId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "stack",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "maxLength": 100
+      }
+     },
+     {
+      "name": "services",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "maxLength": 5000
+      }
+     },
+     {
+      "name": "values",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "0",
+        "1",
+        "true",
+        "false"
+       ]
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Success",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/Error"
+     },
+     "401": {
+      "$ref": "#/components/responses/Error"
+     },
+     "403": {
+      "$ref": "#/components/responses/Error"
+     },
+     "404": {
+      "$ref": "#/components/responses/Error"
+     }
+    }
+   }
+  },
+  "/stack-runs/{runId}": {
+   "get": {
+    "tags": [
+     "Stacks"
+    ],
+    "summary": "A stack deploy's progress",
+    "description": "status: running, success, failed or cancelled. services: each one's state (waiting, deploying, success, failed, skipped, unchanged), deployment and note.\n\nNeeds: projects.view (View projects).",
+    "operationId": "getStackRunsByRunId",
+    "x-permissions": [
+     "projects.view"
+    ],
+    "parameters": [
+     {
+      "name": "runId",
       "in": "path",
       "required": true,
       "schema": {
