@@ -2,7 +2,7 @@
  "openapi": "3.1.0",
  "info": {
   "title": "Serve API",
-  "version": "0.6.8",
+  "version": "0.6.9",
   "description": "Everything the dashboard does, over HTTP. Send a token made in Keys & tokens as `Authorization: Bearer srv_...`.\n\nA token carries permissions, and never does more than its owner's role allows right now. Each operation lists the permissions it needs; a missing one answers 403 with `missing`.\n\nErrors are JSON: `{\"error\": \"...\"}` with a 4xx or 5xx status."
  },
  "servers": [
@@ -1931,6 +1931,100 @@
     "summary": "Deploy every service of an environment",
     "description": "Needs: services.deploy (Deploy).",
     "operationId": "postEnvironmentsByEnvironmentIdDeploy",
+    "x-permissions": [
+     "services.deploy"
+    ],
+    "parameters": [
+     {
+      "name": "environmentId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "202": {
+      "description": "Success",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/Error"
+     },
+     "401": {
+      "$ref": "#/components/responses/Error"
+     },
+     "403": {
+      "$ref": "#/components/responses/Error"
+     },
+     "404": {
+      "$ref": "#/components/responses/Error"
+     }
+    }
+   }
+  },
+  "/environments/{environmentId}/stop": {
+   "post": {
+    "tags": [
+     "Environments"
+    ],
+    "summary": "Stop every service in an environment",
+    "description": "Apps and Docker Compose services stop first, then databases. Stopped services are left alone.\n\nNeeds: services.deploy (Deploy).",
+    "operationId": "postEnvironmentsByEnvironmentIdStop",
+    "x-permissions": [
+     "services.deploy"
+    ],
+    "parameters": [
+     {
+      "name": "environmentId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "202": {
+      "description": "Success",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/Error"
+     },
+     "401": {
+      "$ref": "#/components/responses/Error"
+     },
+     "403": {
+      "$ref": "#/components/responses/Error"
+     },
+     "404": {
+      "$ref": "#/components/responses/Error"
+     }
+    }
+   }
+  },
+  "/environments/{environmentId}/start": {
+   "post": {
+    "tags": [
+     "Environments"
+    ],
+    "summary": "Start every service in an environment",
+    "description": "Databases start first, then apps and Docker Compose services. Running services are left alone. An app never deployed gets its first deployment.\n\nNeeds: services.deploy (Deploy).",
+    "operationId": "postEnvironmentsByEnvironmentIdStart",
     "x-permissions": [
      "services.deploy"
     ],
