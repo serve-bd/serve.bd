@@ -1,5 +1,11 @@
 [
  {
+  "version": "0.6.15",
+  "date": "2026-11-30T20:11:16Z",
+  "url": "https://github.com/serve-bd/serve/releases/tag/v0.6.15",
+  "html": "<h3>Changed</h3>\n<ul>\n<li>The page where you allow an AI tool to use Serve is now one centered card. It shows the app and Serve side by side, lets you pick what the app can do from short presets (or customize each permission), choose projects and when access ends, and then Allow or Deny. Works on phones and in dark mode.</li>\n</ul>"
+ },
+ {
   "version": "0.6.14",
   "date": "2026-11-30T17:16:23Z",
   "url": "https://github.com/serve-bd/serve/releases/tag/v0.6.14",
@@ -112,11 +118,5 @@
   "date": "2026-10-12T21:40:48Z",
   "url": "https://github.com/serve-bd/serve/releases/tag/v0.5.6",
   "html": "<h3>Fixed</h3>\n<ul>\n<li>Log lines no longer turn red because a path or name contains a word like &quot;error&quot;, as in <code>/admin/error-logs</code>.</li>\n</ul>"
- },
- {
-  "version": "0.5.5",
-  "date": "2026-10-12T14:43:28Z",
-  "url": "https://github.com/serve-bd/serve/releases/tag/v0.5.5",
-  "html": "<h3>Fixed</h3>\n<ul>\n<li>Log lines that report zero problems, like <code>&quot;failed&quot;:0</code> or <code>errors=0</code>, are no longer colored red.</li>\n<li>Renaming a Cloudflare account in Cloudflare now renames it in Serve too. Names you typed yourself stay.</li>\n<li>The memory chart scales to its highest point, like the other charts, instead of to the server's whole memory.</li>\n</ul>"
  }
 ]
