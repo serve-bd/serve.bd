@@ -1,0 +1,86 @@
+---
+title: "AI tools (MCP)"
+description: "Let Claude Code, Cursor and other AI tools deploy, read logs and manage services through Serve's MCP server."
+---
+
+Serve has an MCP server, so AI tools that speak the [Model Context Protocol](https://modelcontextprotocol.io) can work with your instance: list projects, deploy, follow a build, read app logs, add domains and databases, and anything else the [API](/docs/api/) does.
+
+The AI uses an API token, and can only do what that token allows. A read-only token gives a read-only AI.
+
+## Connect with a button
+
+Apps that support OAuth (Claude, ChatGPT, Claude Code, Cursor, VS Code) connect without a pasted token:
+
+1. Add a custom connector or MCP server in the app, with the URL `https://<your-serve>/api/mcp`.
+2. The app opens Serve in your browser. Sign in if asked, then choose what the app may do: its permissions, which projects it reaches, and when its access ends.
+3. Choose **Allow**. You go back to the app, which is now connected.
+
+Serve makes an API token for the app. It is listed in **Keys & tokens** under the app's name; revoke it there to disconnect the app.
+
+In Claude Code:
+
+```bash
+claude mcp add --transport http serve https://serve.example.com/api/mcp
+```
+
+Then run `/mcp` in Claude Code and choose **Authenticate**.
+
+## Connect with a token
+
+For tools without OAuth, or for scripts:
+
+1. In the dashboard, open **Keys & tokens** and create an API token. Give it only the permissions the AI needs, and only the projects it should touch.
+2. Copy the **Use it in Claude Code** line shown with the new token, or add the server yourself:
+
+```bash
+claude mcp add --transport http serve https://serve.example.com/api/mcp \
+  --header "Authorization: Bearer srv_..."
+```
+
+Other tools take the same two things: an HTTP MCP server at `https://<your-serve>/api/mcp`, and the header `Authorization: Bearer srv_...`. In a JSON config:
+
+```json
+{
+  "mcpServers": {
+    "serve": {
+      "type": "http",
+      "url": "https://serve.example.com/api/mcp",
+      "headers": { "Authorization": "Bearer srv_..." }
+    }
+  }
+}
+```
+
+The API must be on (Settings → Security), as for any API client.
+
+## Tools
+
+| Tool | What it does |
+| --- | --- |
+| `list_projects` | Projects the token can reach |
+| `list_services` | Services, by project, environment or type |
+| `get_service` | One service: source, status, domains, current deployment |
+| `deploy_service` | Deploy the latest commit or image |
+| `list_deployments` | Deployments of a service, newest first |
+| `deployment_logs` | The build and deploy log, to follow a deployment |
+| `service_logs` | The last lines the app's containers wrote |
+| `control_service` | Start, stop or restart a service |
+| `search_api` | Find any API operation by words, with its schema |
+| `call_api` | Run any API operation |
+| `file_link` | A one-time link to send or get a file with curl |
+
+With `search_api` and `call_api` the AI reaches the whole API, not only the tools above. Tools that change things are marked so: AI tools ask you before they run them, unless you allowed them.
+
+## Files
+
+MCP cannot carry files, so operations that send or return one go through `file_link`: deploying a folder from your computer, uploading or downloading files of a service or server, and importing or downloading a backup. The AI gets a link for that one request, valid for 10 minutes and usable once, and runs it with `curl` (or `tar` and `curl` for a folder). The link carries the permission, so the token never appears in a command.
+
+## What it can do
+
+Each tool call is an API request made with your token. The same rules apply as for the API:
+
+- The token's permissions and projects, never more than its owner's role allows today.
+- The token's requests per minute.
+- The activity log records what the AI did, under the token's owner.
+
+Revoke the token in **Keys & tokens** to cut the AI off at once.

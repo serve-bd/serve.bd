@@ -2,7 +2,7 @@
  "openapi": "3.1.0",
  "info": {
   "title": "Serve API",
-  "version": "0.6.11",
+  "version": "0.6.12",
   "description": "Everything the dashboard does, over HTTP. Send a token made in Keys & tokens as `Authorization: Bearer srv_...`.\n\nA token carries permissions, and never does more than its owner's role allows right now. Each operation lists the permissions it needs; a missing one answers 403 with `missing`.\n\nErrors are JSON: `{\"error\": \"...\"}` with a 4xx or 5xx status."
  },
  "servers": [
@@ -3710,6 +3710,17 @@
       }
      }
     ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/gzip": {
+       "schema": {
+        "type": "string",
+        "format": "binary"
+       }
+      }
+     }
+    },
     "responses": {
      "202": {
       "description": "Success",
@@ -7615,6 +7626,17 @@
       }
      }
     ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/octet-stream": {
+       "schema": {
+        "type": "string",
+        "format": "binary"
+       }
+      }
+     }
+    },
     "responses": {
      "202": {
       "description": "Success",
@@ -9973,6 +9995,17 @@
       }
      }
     ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/octet-stream": {
+       "schema": {
+        "type": "string",
+        "format": "binary"
+       }
+      }
+     }
+    },
     "responses": {
      "200": {
       "description": "Success",
@@ -10360,6 +10393,17 @@
       }
      }
     ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/octet-stream": {
+       "schema": {
+        "type": "string",
+        "format": "binary"
+       }
+      }
+     }
+    },
     "responses": {
      "200": {
       "description": "Success",
