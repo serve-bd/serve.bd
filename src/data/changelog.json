@@ -1,5 +1,11 @@
 [
  {
+  "version": "0.6.16",
+  "date": "2026-12-05T14:38:25Z",
+  "url": "https://github.com/serve-bd/serve/releases/tag/v0.6.16",
+  "html": "<h3>Added</h3>\n<ul>\n<li>PostgreSQL 19 can be picked when you create a database. New databases still start on 18 by default.</li>\n</ul>"
+ },
+ {
   "version": "0.6.15",
   "date": "2026-11-30T20:11:16Z",
   "url": "https://github.com/serve-bd/serve/releases/tag/v0.6.15",
@@ -112,11 +118,5 @@
   "date": "2026-10-13T09:18:58Z",
   "url": "https://github.com/serve-bd/serve/releases/tag/v0.5.7",
   "html": "<h3>Fixed</h3>\n<ul>\n<li>A service that is building or deploying while its previous version still runs now counts as running on the home page, in project rows and in server counts.</li>\n</ul>\n<h3>Polished</h3>\n<ul>\n<li>Serve checks for updates every hour by default, instead of every 6 hours. A schedule you picked yourself stays.</li>\n</ul>"
- },
- {
-  "version": "0.5.6",
-  "date": "2026-10-12T21:40:48Z",
-  "url": "https://github.com/serve-bd/serve/releases/tag/v0.5.6",
-  "html": "<h3>Fixed</h3>\n<ul>\n<li>Log lines no longer turn red because a path or name contains a word like &quot;error&quot;, as in <code>/admin/error-logs</code>.</li>\n</ul>"
  }
 ]
