@@ -1,5 +1,11 @@
 [
  {
+  "version": "0.6.21",
+  "date": "2026-12-25T20:50:56Z",
+  "url": "https://github.com/serve-bd/serve/releases/tag/v0.6.21",
+  "html": "<h3>Fixed</h3>\n<ul>\n<li>The email field on the sign-in page could stay locked until you clicked it. It now takes typing right away, and password managers can fill it in.</li>\n<li>A new PostgreSQL read replica starts its first copy right away. Before, it could wait several minutes on a quiet database.</li>\n</ul>\n<h3>Polished</h3>\n<ul>\n<li>When you change a database's version, the dashboard says that the database is offline until the change is done, not only for a few seconds.</li>\n</ul>"
+ },
+ {
   "version": "0.6.20",
   "date": "2026-12-25T20:22:15Z",
   "url": "https://github.com/serve-bd/serve/releases/tag/v0.6.20",
@@ -112,11 +118,5 @@
   "date": "2026-10-27T21:07:21Z",
   "url": "https://github.com/serve-bd/serve/releases/tag/v0.6.2",
   "html": "<h3>New</h3>\n<ul>\n<li>Image updates. Once a day, Serve checks the registry images your services run: databases, apps deployed from an image, and the images of stacks. A newer build of the same version (often security fixes) shows on the service's overview with <strong>Update image</strong>, which deploys again and pulls it. A newer version is shown too, but nothing changes on its own. A new notification, &quot;Newer image build or version available&quot;, tells you when one appears.</li>\n<li>References to another service's own variables: <code>${{garage.SECRET_KEY}}</code> fills in that service's variable, in the same environment. Serve's own values win over a variable of the same name, and values with secret-looking names are hidden in logs. Someone allowed to view secrets saves the reference, and it reads exactly the variable it reached then: renaming, moving or swapping services and variables later fills in nothing, until someone allowed to view secrets saves it again. Changing that variable's value keeps working. Shared, server, per-replica and pull request preview values never fill these in, and services with host-level access get none.</li>\n<li>Newer database versions: MySQL 9.7 (default) and 26, MariaDB 12 (default) and 13, MongoDB 9 (default), Valkey 9 (default), ClickHouse 26.8 (default) and 26.3. Existing databases keep their version.</li>\n<li>A service's pages are in a sidebar beside the content, grouped into Monitor, Work with it and Configure. Settings shows its sections in the sidebar under headings, with the way back on top. On narrow screens a single menu lists every page.</li>\n<li>New project opens in a dialog. The New project page still works for old links.</li>\n</ul>\n<h3>Changed</h3>\n<ul>\n<li>serve.json keeps what you change in the dashboard. A setting, variable, task, HTTP option or uptime check you changed, disabled or deleted stays that way on later deploys, also when the file changes it too. Settings → General puts the file's value back for one setting, or for everything at once.</li>\n</ul>\n<h3>Fixed</h3>\n<ul>\n<li>MySQL backups, restores and database branches work with GTIDs on. MySQL 9 turns them on by default, and a MySQL database with a read replica has them too.</li>\n<li>An update deploy pulls the newer build for databases and stacks too, which before only pulled images that were missing.</li>\n<li>Measuring volume sizes no longer fails while a container is being created or removed.</li>\n<li>The image update notice is not repeated in the &quot;needs attention&quot; banner.</li>\n</ul>"
- },
- {
-  "version": "0.6.1",
-  "date": "2026-10-17T21:15:48Z",
-  "url": "https://github.com/serve-bd/serve/releases/tag/v0.6.1",
-  "html": "<h3>Fixed</h3>\n<ul>\n<li>A stack's private address works. Its main service (the one with the stack's main domain, else the first in the file) answers to the stack's own name, like <code>garage-pam8yp</code>, and every service also answers as <code>&lt;stack&gt;-&lt;service&gt;</code>. Existing stacks get the short name on their next deploy.</li>\n<li>The Access card shows the private address of each service of a stack, with its port when the compose file names one. An isolated stack shows none, since other services cannot reach it.</li>\n<li><code>SERVE_PRIVATE_DOMAIN_&lt;SERVICE&gt;</code> gives the address of each service of a stack.</li>\n<li>The Garage template stores the full access key ID, starting with <code>GK</code>, so the value in the Variables tab works as it is.</li>\n</ul>\n<h3>New</h3>\n<ul>\n<li>Template variables can carry a prefix that is put in front of a generated value.</li>\n</ul>"
  }
 ]
