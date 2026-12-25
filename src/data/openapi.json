@@ -2,7 +2,7 @@
  "openapi": "3.1.0",
  "info": {
   "title": "Serve API",
-  "version": "0.6.22",
+  "version": "0.6.24",
   "description": "Everything the dashboard does, over HTTP. Send a token made in Keys & tokens as `Authorization: Bearer srv_...`.\n\nA token carries permissions, and never does more than its owner's role allows right now. Each operation lists the permissions it needs; a missing one answers 403 with `missing`.\n\nErrors are JSON: `{\"error\": \"...\"}` with a 4xx or 5xx status."
  },
  "servers": [
@@ -21907,6 +21907,12 @@
     "label": "Manage integrations",
     "description": "Git providers, Cloudflare, backup storage, registries, notifications, templates and certificates.",
     "verb": "manage integrations"
+   },
+   {
+    "id": "agent.use",
+    "label": "Use the AI agent",
+    "description": "Chat with the AI agent. It never does more than this role allows, and asks before each change. Costs money at the AI company.",
+    "verb": "use the AI agent"
    },
    {
     "id": "admin",

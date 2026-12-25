@@ -1,5 +1,17 @@
 [
  {
+  "version": "0.6.24",
+  "date": "2026-12-25T22:46:17Z",
+  "url": "https://github.com/serve-bd/serve/releases/tag/v0.6.24",
+  "html": "<h3>New: AI agent</h3>\n<ul>\n<li>Serve has an AI agent. It looks up your projects, services, logs, deployments and backups, explains what is wrong, and can make changes for you.</li>\n<li>You bring your own key, one for the organization: Anthropic, OpenAI, DeepSeek, or any address with OpenAI's chat API. Ollama works too, without a key. Set it up in Integrations → AI providers.</li>\n<li>Look-ups run at once. Every change waits on a card that shows exactly what will run, and runs only after you press Allow. Deleting a service, project or server also asks for your password. A chat can be read only.</li>\n<li>The agent never has more rights than the person who uses it. Secret values, API tokens, file downloads and terminals are never available to it, and the secrets Serve knows are removed from what it reads. A secret Serve does not know, for example one your app prints in a log, can still reach the AI provider.</li>\n<li>Add pictures to a message by pasting, dropping or picking them, when the model can see pictures.</li>\n<li>Type / for commands: /new, /deploy, /logs, /status, /model and /compact.</li>\n<li>Long chats are summarized by themselves, or when you use /compact.</li>\n<li>An admin can set a monthly limit in dollars and sees what each person used. Costs are counted from list prices.</li>\n<li>A new permission, &quot;Use the AI agent&quot;, decides who may use it. Owners, admins and developers have it; custom roles do not until you add it.</li>\n<li>&quot;Ask agent&quot; buttons on failed deployments and on services start a chat about that problem.</li>\n</ul>\n<h3>Changed</h3>\n<ul>\n<li>Search is an icon at the top of the sidebar, and the organization switch is in the user menu at the bottom.</li>\n</ul>\n<h3>Upgrade notes</h3>\n<ul>\n<li>The database gets new tables for the agent. Nothing is sent to an AI provider until an admin adds one.</li>\n</ul>"
+ },
+ {
+  "version": "0.6.23",
+  "date": "2026-12-25T21:52:29Z",
+  "url": "https://github.com/serve-bd/serve/releases/tag/v0.6.23",
+  "html": "<h3>Fixed</h3>\n<ul>\n<li>Apps no longer lose their database when it is upgraded or deployed again after its private hostname was changed. The database keeps answering to the old name while a running app may still use it. The deployment log names those apps, so you can redeploy them to use the new name. The first deploy after that removes the old name.</li>\n<li>A PostgreSQL upgrade that fails or is cancelled puts the old version back with these names too.</li>\n</ul>\n<p>The connection pooler and read replicas still change their names at once: redeploy the apps that use them after you change the private hostname.</p>"
+ },
+ {
   "version": "0.6.22",
   "date": "2026-12-25T21:18:53Z",
   "url": "https://github.com/serve-bd/serve/releases/tag/v0.6.22",
@@ -106,17 +118,5 @@
   "date": "2026-10-30T21:58:01Z",
   "url": "https://github.com/serve-bd/serve/releases/tag/v0.6.5",
   "html": "<h3>New</h3>\n<ul>\n<li>serve.json next to the Dockerfile. An app built from a Dockerfile reads the serve.json beside its Dockerfile first, then the one in its root directory, then the repository's. Two apps that build from the same folder, like a web app and its worker, can each keep their own.</li>\n</ul>"
- },
- {
-  "version": "0.6.4",
-  "date": "2026-10-30T18:51:06Z",
-  "url": "https://github.com/serve-bd/serve/releases/tag/v0.6.4",
-  "html": "<h3>Fixed</h3>\n<ul>\n<li>Lists keep names readable. The services list of a project, the projects list and a server's services show their domain, server and time columns only when the list itself has room, so a narrow list no longer cuts names down to a few letters.</li>\n<li>Rows of 3 or 4 tiles, the backup schedule, server metrics, the private network panel and the files table follow the space beside the menu instead of the window, on service pages, server pages and settings. The files table shows its size, date, owner and mode columns as its width allows.</li>\n</ul>"
- },
- {
-  "version": "0.6.3",
-  "date": "2026-10-30T18:26:37Z",
-  "url": "https://github.com/serve-bd/serve/releases/tag/v0.6.3",
-  "html": "<h3>Fixed</h3>\n<ul>\n<li>A service whose git login was removed keeps deploying. Before cloning, Serve switches it to another login of the organization for the same Git host (a GitHub App first, else the newest), saves it under Settings → Source → Access, and says so in the deploy log. Deleting a git provider moves the services that used it right away, and names those no other login fits.</li>\n<li>Pages no longer squeeze their content next to the menu. Their columns follow the space beside it instead of the window, on service pages, server pages, settings, project settings and API keys. Before, cards like Connect on a database cut off their fields at medium widths.</li>\n<li>The sections of a service's Domains &amp; ports page open under it in the service's menu, so the page no longer shows a second menu beside the first.</li>\n</ul>"
  }
 ]
