@@ -2,7 +2,7 @@
  "openapi": "3.1.0",
  "info": {
   "title": "Serve API",
-  "version": "0.6.16",
+  "version": "0.6.20",
   "description": "Everything the dashboard does, over HTTP. Send a token made in Keys & tokens as `Authorization: Bearer srv_...`.\n\nA token carries permissions, and never does more than its owner's role allows right now. Each operation lists the permissions it needs; a missing one answers 403 with `missing`.\n\nErrors are JSON: `{\"error\": \"...\"}` with a 4xx or 5xx status."
  },
  "servers": [
@@ -935,6 +935,68 @@
    }
   },
   "/tokens/{tokenId}": {
+   "patch": {
+    "tags": [
+     "Token"
+    ],
+    "summary": "Pause an API token or turn it on again",
+    "description": "A paused token is refused until it is turned on. A token can pause itself, but not turn itself on; other tokens need members.manage.",
+    "operationId": "patchTokensByTokenId",
+    "x-permissions": [],
+    "parameters": [
+     {
+      "name": "tokenId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+         "paused": {
+          "type": "boolean"
+         }
+        },
+        "required": [
+         "paused"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Success",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/Error"
+     },
+     "401": {
+      "$ref": "#/components/responses/Error"
+     },
+     "403": {
+      "$ref": "#/components/responses/Error"
+     },
+     "404": {
+      "$ref": "#/components/responses/Error"
+     }
+    }
+   },
    "delete": {
     "tags": [
      "Token"
@@ -953,6 +1015,70 @@
       }
      }
     ],
+    "responses": {
+     "200": {
+      "description": "Success",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/Error"
+     },
+     "401": {
+      "$ref": "#/components/responses/Error"
+     },
+     "403": {
+      "$ref": "#/components/responses/Error"
+     },
+     "404": {
+      "$ref": "#/components/responses/Error"
+     }
+    }
+   }
+  },
+  "/tokens/{tokenId}/rotate": {
+   "post": {
+    "tags": [
+     "Token"
+    ],
+    "summary": "Change a token's secret",
+    "description": "Only for the token that asks: its name, permissions, projects and expiry stay. keepOldHours (0 to 720) lets the old secret work that much longer. The new secret (token) is in the answer once.",
+    "operationId": "postTokensByTokenIdRotate",
+    "x-permissions": [],
+    "parameters": [
+     {
+      "name": "tokenId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+         "keepOldHours": {
+          "default": 0,
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 720
+         }
+        }
+       }
+      }
+     }
+    },
     "responses": {
      "200": {
       "description": "Success",
@@ -3255,7 +3381,8 @@
              "mongodb",
              "redis",
              "valkey",
-             "clickhouse"
+             "clickhouse",
+             "influxdb"
             ]
            },
            "version": {
@@ -8351,6 +8478,98 @@
     }
    }
   },
+  "/services/{serviceId}/scan": {
+   "get": {
+    "tags": [
+     "Services"
+    ],
+    "summary": "Known security holes in the images a service runs",
+    "description": "The last scan of each image: counts per severity and the findings, worst first, with the versions that fix them (fixedIn; empty when none is out). state is pending or running while a scan is on its way. enabled is false when image scans are off on the server.\n\nNeeds: projects.view (View projects).",
+    "operationId": "getServicesByServiceIdScan",
+    "x-permissions": [
+     "projects.view"
+    ],
+    "parameters": [
+     {
+      "name": "serviceId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Success",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/Error"
+     },
+     "401": {
+      "$ref": "#/components/responses/Error"
+     },
+     "403": {
+      "$ref": "#/components/responses/Error"
+     },
+     "404": {
+      "$ref": "#/components/responses/Error"
+     }
+    }
+   },
+   "post": {
+    "tags": [
+     "Services"
+    ],
+    "summary": "Scan the images of a service now",
+    "description": "Needs: services.deploy (Deploy).",
+    "operationId": "postServicesByServiceIdScan",
+    "x-permissions": [
+     "services.deploy"
+    ],
+    "parameters": [
+     {
+      "name": "serviceId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Success",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/Error"
+     },
+     "401": {
+      "$ref": "#/components/responses/Error"
+     },
+     "403": {
+      "$ref": "#/components/responses/Error"
+     },
+     "404": {
+      "$ref": "#/components/responses/Error"
+     }
+    }
+   }
+  },
   "/services/{serviceId}/logs": {
    "get": {
     "tags": [
@@ -8396,6 +8615,72 @@
       "required": false,
       "schema": {
        "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Success",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/Error"
+     },
+     "401": {
+      "$ref": "#/components/responses/Error"
+     },
+     "403": {
+      "$ref": "#/components/responses/Error"
+     },
+     "404": {
+      "$ref": "#/components/responses/Error"
+     }
+    }
+   }
+  },
+  "/services/{serviceId}/logs/removed": {
+   "get": {
+    "tags": [
+     "Logs"
+    ],
+    "summary": "Logs of removed containers",
+    "description": "Containers of the service that Serve removed (replaced by a deploy, or failed to start), newest first, and the last lines of one: container (an id from the list), or the newest. exitCode is null for one that ran until it was replaced.\n\nNeeds: logs.view (View logs).",
+    "operationId": "getServicesByServiceIdLogsRemoved",
+    "x-permissions": [
+     "logs.view"
+    ],
+    "parameters": [
+     {
+      "name": "serviceId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "container",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "tail",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "default": 200,
+       "type": "integer",
+       "minimum": 10,
+       "maximum": 2000
       }
      }
     ],
@@ -9000,7 +9285,7 @@
      "Console"
     ],
     "summary": "Run a command in a container",
-    "description": "Runs `sh -c command` in a running container of the service (the first one, or target: a compose service, container name or id; replica: its number) and streams the output as plain text, standard output and errors together. The last line is a NUL character followed by the exit code. It stops after 15 minutes. Services with host-level access need an admin of the Root organization, as in the dashboard.\n\nNeeds: console.access (Console).",
+    "description": "Runs `sh -c command` in a running container of the service (the first one, or target: a compose service, container name or id; replica: its number) and streams the output as plain text, standard output and errors together. The last line is a NUL character followed by the exit code. With json: true the answer comes when the command ends: { exitCode, timedOut, truncated, output }, with the last 64 KB of the output. The command is stopped after timeoutSeconds (900 at most, the default), and when the request is closed. Services with host-level access need an admin of the Root organization, as in the dashboard.\n\nNeeds: console.access (Console).",
     "operationId": "postServicesByServiceIdExec",
     "x-permissions": [
      "console.access"
@@ -9027,6 +9312,15 @@
           "type": "string",
           "minLength": 1,
           "maxLength": 4000
+         },
+         "json": {
+          "type": "boolean"
+         },
+         "timeoutSeconds": {
+          "default": 900,
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 900
          },
          "target": {
           "anyOf": [
@@ -10483,7 +10777,7 @@
      "Databases"
     ],
     "summary": "Change database settings",
-    "description": "image, initdbArgs, hostAuthMethod, charset, collation, initScripts, customConfig, extraArgs, dataMountPath, tls, healthcheck, backupRetentionS3. The public port, IP allowlist, version and backup schedule are changed with PATCH /services/{serviceId} under database. apply: true restarts the database with the new settings.\n\nNeeds: services.manage (Manage services).",
+    "description": "image, initdbArgs, hostAuthMethod, charset, collation, initScripts, customConfig, extraArgs, dataMountPath, tls, healthcheck, backupRetentionS3. The public port, IP allowlist, version and backup schedule are changed with PATCH /services/{serviceId} under database. A deploy with a later major version of PostgreSQL copies the data to it, checks the copy and then switches; the old data is kept. apply: true restarts the database with the new settings.\n\nNeeds: services.manage (Manage services).",
     "operationId": "patchServicesByServiceIdDatabase",
     "x-permissions": [
      "services.manage"
@@ -13944,7 +14238,7 @@
      "Servers"
     ],
     "summary": "Change a server",
-    "description": "name, description, host, port, username, privateKeyId, publicIp, wildcardDomain, buildConcurrency, imageRetention, metricsEnabled, metricsRetentionHours, proxy ports, ...\n\nNeeds: admin (organization admin).",
+    "description": "name, description, host, port, username, privateKeyId, publicIp, wildcardDomain, buildConcurrency, imageRetention, metricsEnabled, metricsRetentionHours, imageScan, proxy ports, ...\n\nNeeds: admin (organization admin).",
     "operationId": "patchServersByServerId",
     "x-permissions": [
      "admin"
@@ -15249,6 +15543,108 @@
     }
    }
   },
+  "/servers/{serverId}/proxy/history": {
+   "get": {
+    "tags": [
+     "Servers"
+    ],
+    "summary": "List the changes of a server's proxy settings",
+    "description": "The last 50, newest first. diff has the lines each change added and removed; passwords and environment values are hidden.\n\nNeeds: admin (organization admin).",
+    "operationId": "getServersByServerIdProxyHistory",
+    "x-permissions": [
+     "admin"
+    ],
+    "parameters": [
+     {
+      "name": "serverId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Success",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/Error"
+     },
+     "401": {
+      "$ref": "#/components/responses/Error"
+     },
+     "403": {
+      "$ref": "#/components/responses/Error"
+     },
+     "404": {
+      "$ref": "#/components/responses/Error"
+     }
+    }
+   }
+  },
+  "/servers/{serverId}/proxy/history/{changeId}/restore": {
+   "post": {
+    "tags": [
+     "Servers"
+    ],
+    "summary": "Put the proxy settings back to before a change",
+    "description": "Newer changes are undone too. The proxy checks the settings; rejected ones are rolled back. The restore itself is added to the history.\n\nNeeds: admin (organization admin).",
+    "operationId": "postServersByServerIdProxyHistoryByChangeIdRestore",
+    "x-permissions": [
+     "admin"
+    ],
+    "parameters": [
+     {
+      "name": "serverId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "changeId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Success",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/Error"
+     },
+     "401": {
+      "$ref": "#/components/responses/Error"
+     },
+     "403": {
+      "$ref": "#/components/responses/Error"
+     },
+     "404": {
+      "$ref": "#/components/responses/Error"
+     }
+    }
+   }
+  },
   "/servers/{serverId}/proxy/logs": {
    "get": {
     "tags": [
@@ -15338,7 +15734,7 @@
      "Servers"
     ],
     "summary": "Add an SSH key",
-    "description": "Leave privateKey out to generate a new ed25519 key. The answer has the public key to put on the server.\n\nNeeds: admin (organization admin).",
+    "description": "Leave privateKey out to generate a new key. kind: ed25519 (the default) or quantum-safe (ssh-mldsa44-ed25519; servers need OpenSSH 10.6 or newer). The answer has the public key to put on the server.\n\nNeeds: admin (organization admin).",
     "operationId": "postSshKeys",
     "x-permissions": [
      "admin"
@@ -15360,6 +15756,13 @@
          },
          "privateKey": {
           "type": "string"
+         },
+         "kind": {
+          "type": "string",
+          "enum": [
+           "ed25519",
+           "quantum-safe"
+          ]
          }
         },
         "required": [
@@ -15371,6 +15774,76 @@
     },
     "responses": {
      "201": {
+      "description": "Success",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/Error"
+     },
+     "401": {
+      "$ref": "#/components/responses/Error"
+     },
+     "403": {
+      "$ref": "#/components/responses/Error"
+     },
+     "404": {
+      "$ref": "#/components/responses/Error"
+     }
+    }
+   }
+  },
+  "/ssh-keys/{keyId}/rotate": {
+   "post": {
+    "tags": [
+     "Servers"
+    ],
+    "summary": "Replace an SSH key on all its servers",
+    "description": "Makes a new key, puts it on every server that uses this one, checks that it works and then takes the old key off (removeOld: false leaves it). kind sets the new key's kind, ed25519 or quantum-safe; left out, it stays the same. Runs in the background; the answer is the new key. GET /ssh-keys shows what is left: rotation is null when every server is done. Call it again with the new key's id to try the servers that failed.\n\nNeeds: admin (organization admin).",
+    "operationId": "postSshKeysByKeyIdRotate",
+    "x-permissions": [
+     "admin"
+    ],
+    "parameters": [
+     {
+      "name": "keyId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+         "removeOld": {
+          "type": "boolean"
+         },
+         "kind": {
+          "type": "string",
+          "enum": [
+           "ed25519",
+           "quantum-safe"
+          ]
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "202": {
       "description": "Success",
       "content": {
        "application/json": {
@@ -15484,7 +15957,7 @@
      "Certificates"
     ],
     "summary": "Request a certificate",
-    "description": "provider \"letsencrypt-http\", \"letsencrypt-cloudflare\" (wildcards; needs cloudflareAccountId) or \"cloudflare-origin\".\n\nNeeds: integrations.manage (Manage integrations).",
+    "description": "provider \"letsencrypt-http\", \"letsencrypt-cloudflare\" (checked through DNS, for wildcards; cloudflareAccountId is the account that holds the DNS, of any provider) or \"cloudflare-origin\".\n\nNeeds: integrations.manage (Manage integrations).",
     "operationId": "postCertificates",
     "x-permissions": [
      "integrations.manage"
@@ -16124,7 +16597,7 @@
     "tags": [
      "Integrations"
     ],
-    "summary": "List S3 storage destinations",
+    "summary": "List backup storage destinations",
     "description": "Needs: projects.view (View projects).",
     "operationId": "getS3Destinations",
     "x-permissions": [
@@ -16160,8 +16633,8 @@
     "tags": [
      "Integrations"
     ],
-    "summary": "Add an S3 storage destination",
-    "description": "Needs: integrations.manage (Manage integrations).",
+    "summary": "Add a backup storage destination",
+    "description": "kind s3 (the default) is a bucket. sftp, ftps and webdav are a folder on a server: endpoint is its address, bucket the folder, accessKeyId the user name and secretAccessKey the password (or, for sftp, a private key). trust: accept the certificate an ftps or webdav server signed itself, or a new sftp host key.\n\nNeeds: integrations.manage (Manage integrations).",
     "operationId": "postS3Destinations",
     "x-permissions": [
      "integrations.manage"
@@ -16175,6 +16648,18 @@
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "type": "object",
         "properties": {
+         "kind": {
+          "type": "string",
+          "enum": [
+           "s3",
+           "sftp",
+           "ftps",
+           "webdav"
+          ]
+         },
+         "trust": {
+          "type": "boolean"
+         },
          "name": {
           "type": "string"
          },
@@ -16239,8 +16724,8 @@
     "tags": [
      "Integrations"
     ],
-    "summary": "Change an S3 storage destination",
-    "description": "Leave accessKeyId and secretAccessKey out to keep the stored ones.\n\nNeeds: integrations.manage (Manage integrations).",
+    "summary": "Change a backup storage destination",
+    "description": "Leave accessKeyId and secretAccessKey out to keep the stored ones. For sftp, ftps and webdav a new endpoint needs secretAccessKey again.\n\nNeeds: integrations.manage (Manage integrations).",
     "operationId": "putS3DestinationsByDestinationId",
     "x-permissions": [
      "integrations.manage"
@@ -16312,7 +16797,7 @@
     "tags": [
      "Integrations"
     ],
-    "summary": "Delete an S3 storage destination",
+    "summary": "Delete a backup storage destination",
     "description": "Needs: integrations.manage (Manage integrations).",
     "operationId": "deleteS3DestinationsByDestinationId",
     "x-permissions": [
@@ -16359,7 +16844,7 @@
     "tags": [
      "Integrations"
     ],
-    "summary": "Test an S3 storage destination",
+    "summary": "Test a backup storage destination",
     "description": "Needs: integrations.manage (Manage integrations).",
     "operationId": "postS3DestinationsByDestinationIdTest",
     "x-permissions": [
@@ -16995,8 +17480,8 @@
     "tags": [
      "Integrations"
     ],
-    "summary": "List connected Cloudflare accounts",
-    "description": "Needs: projects.view (View projects).",
+    "summary": "List connected Cloudflare accounts and other DNS accounts",
+    "description": "provider is \"cloudflare\", \"hetzner\" or \"digitalocean\". Tunnels need a Cloudflare account.\n\nNeeds: projects.view (View projects).",
     "operationId": "getCloudflareAccounts",
     "x-permissions": [
      "projects.view"
@@ -17545,6 +18030,191 @@
     }
    }
   },
+  "/dns/accounts": {
+   "post": {
+    "tags": [
+     "Integrations"
+    ],
+    "summary": "Connect Hetzner or DigitalOcean DNS",
+    "description": "token: an API token that can change DNS records (it is stored encrypted and never shown again). Serve then makes the records of domains in that account. GET /cloudflare/accounts lists it, and its zones and records are read there too.\n\nNeeds: integrations.manage (Manage integrations).",
+    "operationId": "postDnsAccounts",
+    "x-permissions": [
+     "integrations.manage"
+    ],
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+         "provider": {
+          "type": "string",
+          "enum": [
+           "hetzner",
+           "digitalocean"
+          ]
+         },
+         "name": {
+          "type": "string",
+          "maxLength": 80
+         },
+         "token": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+         }
+        },
+        "required": [
+         "provider",
+         "token"
+        ]
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "Success",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/Error"
+     },
+     "401": {
+      "$ref": "#/components/responses/Error"
+     },
+     "403": {
+      "$ref": "#/components/responses/Error"
+     },
+     "404": {
+      "$ref": "#/components/responses/Error"
+     }
+    }
+   }
+  },
+  "/dns/accounts/{accountId}": {
+   "patch": {
+    "tags": [
+     "Integrations"
+    ],
+    "summary": "Rename a DNS account or replace its token",
+    "description": "Needs: integrations.manage (Manage integrations).",
+    "operationId": "patchDnsAccountsByAccountId",
+    "x-permissions": [
+     "integrations.manage"
+    ],
+    "parameters": [
+     {
+      "name": "accountId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+         "name": {
+          "type": "string",
+          "maxLength": 80
+         },
+         "token": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Success",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/Error"
+     },
+     "401": {
+      "$ref": "#/components/responses/Error"
+     },
+     "403": {
+      "$ref": "#/components/responses/Error"
+     },
+     "404": {
+      "$ref": "#/components/responses/Error"
+     }
+    }
+   },
+   "delete": {
+    "tags": [
+     "Integrations"
+    ],
+    "summary": "Disconnect a DNS account",
+    "description": "The DNS records Serve made stay. Certificates checked through this account stop renewing.\n\nNeeds: integrations.manage (Manage integrations).",
+    "operationId": "deleteDnsAccountsByAccountId",
+    "x-permissions": [
+     "integrations.manage"
+    ],
+    "parameters": [
+     {
+      "name": "accountId",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Success",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/Error"
+     },
+     "401": {
+      "$ref": "#/components/responses/Error"
+     },
+     "403": {
+      "$ref": "#/components/responses/Error"
+     },
+     "404": {
+      "$ref": "#/components/responses/Error"
+     }
+    }
+   }
+  },
   "/git/credentials": {
    "get": {
     "tags": [
@@ -17589,7 +18259,7 @@
      "Integrations"
     ],
     "summary": "Add a Git access token",
-    "description": "provider github, gitlab, gitea or bitbucket; baseUrl for a self-hosted GitLab or Gitea. Serve checks the token with the provider and stores it encrypted; it is never shown again. warning: scopes the token lacks.\n\nNeeds: integrations.manage (Manage integrations).",
+    "description": "provider github, gitlab, gitea, bitbucket (Bitbucket Cloud) or bitbucket-dc (Bitbucket Data Center); baseUrl for a self-hosted GitLab or Gitea, and always for bitbucket-dc. Serve checks the token with the provider and stores it encrypted; it is never shown again. warning: scopes the token lacks.\n\nNeeds: integrations.manage (Manage integrations).",
     "operationId": "postGitCredentialsToken",
     "x-permissions": [
      "integrations.manage"
@@ -17609,7 +18279,8 @@
            "github",
            "gitlab",
            "gitea",
-           "bitbucket"
+           "bitbucket",
+           "bitbucket-dc"
           ]
          },
          "name": {
@@ -19304,7 +19975,7 @@
      "Integrations"
     ],
     "summary": "Add a log drain",
-    "description": "kind: http (headerName and headerValue), loki or elasticsearch (username, password), splunk (password: the HEC token; index, sourcetype) or syslog (tcp://, tls:// or udp:// with a port). projectIds and serviceIds pick whose logs are sent; neither sends nothing. insecure accepts a self-signed certificate.\n\nNeeds: integrations.manage (Manage integrations).",
+    "description": "kind: http (headerName and headerValue), loki or elasticsearch (username, password), splunk (password: the HEC token; index, sourcetype) or syslog (tcp://, tls:// or udp:// with a port), or cloudwatch (url: the region, like eu-west-1; username: the access key ID; password: the secret access key; index: the log group, serve when left out). projectIds and serviceIds pick whose logs are sent; neither sends nothing. insecure accepts a self-signed certificate.\n\nNeeds: integrations.manage (Manage integrations).",
     "operationId": "postLogDrains",
     "x-permissions": [
      "integrations.manage"
@@ -19328,7 +19999,8 @@
            "loki",
            "elasticsearch",
            "splunk",
-           "syslog"
+           "syslog",
+           "cloudwatch"
           ]
          },
          "url": {
@@ -19409,7 +20081,7 @@
      "Integrations"
     ],
     "summary": "Change a log drain",
-    "description": "Fields left out keep their value; an empty or left out headerValue or password keeps the stored one (as long as the URL stays the same). enabled turns it off or on. kind: http (headerName and headerValue), loki or elasticsearch (username, password), splunk (password: the HEC token; index, sourcetype) or syslog (tcp://, tls:// or udp:// with a port). projectIds and serviceIds pick whose logs are sent; neither sends nothing. insecure accepts a self-signed certificate.\n\nNeeds: integrations.manage (Manage integrations).",
+    "description": "Fields left out keep their value; an empty or left out headerValue or password keeps the stored one (as long as the URL stays the same). enabled turns it off or on. kind: http (headerName and headerValue), loki or elasticsearch (username, password), splunk (password: the HEC token; index, sourcetype) or syslog (tcp://, tls:// or udp:// with a port), or cloudwatch (url: the region, like eu-west-1; username: the access key ID; password: the secret access key; index: the log group, serve when left out). projectIds and serviceIds pick whose logs are sent; neither sends nothing. insecure accepts a self-signed certificate.\n\nNeeds: integrations.manage (Manage integrations).",
     "operationId": "putLogDrainsByDrainId",
     "x-permissions": [
      "integrations.manage"
@@ -19442,7 +20114,8 @@
            "loki",
            "elasticsearch",
            "splunk",
-           "syslog"
+           "syslog",
+           "cloudwatch"
           ]
          },
          "url": {
@@ -21232,7 +21905,7 @@
    {
     "id": "integrations.manage",
     "label": "Manage integrations",
-    "description": "Git providers, Cloudflare, S3 storage, registries, notifications, templates and certificates.",
+    "description": "Git providers, Cloudflare, backup storage, registries, notifications, templates and certificates.",
     "verb": "manage integrations"
    },
    {

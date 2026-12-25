@@ -38,7 +38,7 @@ Backups taken [before a deploy](#back-up-before-each-deploy) are counted on thei
 **Store backups in** picks where copies are kept: on this server, in a bucket, or both. Both is the default when you have a bucket.
 
 - **This server**: kept in the data directory. These copies are lost if the server is lost.
-- A bucket you added under **Integrations → S3 storage**. Any S3-compatible store works, like R2 or B2.
+- A bucket you added under **Integrations → Backup storage**. Any S3-compatible store works, like R2 or B2.
 
 With the bucket only, each copy leaves the server once it is uploaded. A restore downloads it first.
 
@@ -72,7 +72,7 @@ In an app's **Settings → Deploy**, **Back up before each deploy** picks databa
 
 ## S3 storage
 
-Add a destination under **Integrations → S3 storage**. Serve supports **Amazon S3**, **Cloudflare R2**, **Backblaze B2**, **DigitalOcean Spaces**, **Wasabi**, **MinIO** and **Other S3-compatible**.
+Add a destination under **Integrations → Backup storage**. Serve supports **Amazon S3**, **Cloudflare R2**, **Backblaze B2**, **DigitalOcean Spaces**, **Wasabi**, **MinIO** and **Other S3-compatible**. An **SFTP**, **FTPS** or **WebDAV** server works too.
 
 | Field | What it is |
 | --- | --- |
